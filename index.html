@@ -633,6 +633,63 @@ Sincerely,
   var quizPassed = false;
   var profile = { name: '', email: '', zip: '', phone: '' };
 
+  // --- Progress capture (Google Form) ---------------------------------
+  // Each call adds one snapshot row to the "Eco-Ambassador Course –
+  // Progress" Google Form's linked sheet. Submitted silently in the
+  // background (no-cors) so it never interrupts the participant.
+  var PROGRESS_FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSfPB4dJuO3sW4d7h9W4eUdhpsjxQ3Y6sy9N1vhxNGpRDIBXlw/formResponse';
+  var PROGRESS_FORM_ENTRIES = {
+    name: 'entry.417131271',
+    storyCredit: 'entry.1084161048',
+    minorConsent: 'entry.2135827762',
+    email: 'entry.1147207792',
+    zip: 'entry.1899865121',
+    phone: 'entry.175667288',
+    modulesCompleted: 'entry.243782863',
+    quizPassed: 'entry.1819489313',
+    actionAConfirmed: 'entry.557904072',
+    actionBConfirmed: 'entry.437677203',
+    certificateGenerated: 'entry.1820814445'
+  };
+  // Must match the Google Form's multiple-choice option text exactly.
+  var STORY_CREDIT_LABELS = {
+    named: 'You may use my first name and city/town alongside my artwork.',
+    anonymous: "Please don't use my name — first name or town only if needed for context."
+  };
+
+  function submitProgressSnapshot(certificateGenerated){
+    try{
+      var state = buildStateObject();
+      var completedList = Object.keys(state.completedModules || {}).filter(function(n){
+        return state.completedModules[n];
+      });
+      var body = new URLSearchParams();
+      body.append(PROGRESS_FORM_ENTRIES.name, (state.profile && state.profile.name) || '');
+      body.append(PROGRESS_FORM_ENTRIES.email, (state.profile && state.profile.email) || '');
+      body.append(PROGRESS_FORM_ENTRIES.zip, (state.profile && state.profile.zip) || '');
+      body.append(PROGRESS_FORM_ENTRIES.phone, (state.profile && state.profile.phone) || '');
+      body.append(PROGRESS_FORM_ENTRIES.modulesCompleted, completedList.join(','));
+      body.append(PROGRESS_FORM_ENTRIES.quizPassed, state.quizPassed ? 'yes' : 'no');
+      body.append(PROGRESS_FORM_ENTRIES.actionAConfirmed, state.actionAConfirmed ? 'yes' : 'no');
+      body.append(PROGRESS_FORM_ENTRIES.actionBConfirmed, state.actionBConfirmed ? 'yes' : 'no');
+      body.append(PROGRESS_FORM_ENTRIES.certificateGenerated, certificateGenerated ? 'yes' : 'no');
+      if(state.storyCredit && STORY_CREDIT_LABELS[state.storyCredit]){
+        body.append(PROGRESS_FORM_ENTRIES.storyCredit, STORY_CREDIT_LABELS[state.storyCredit]);
+      }
+      if(state.minorConsent){
+        body.append(PROGRESS_FORM_ENTRIES.minorConsent, 'Yes');
+      }
+      fetch(PROGRESS_FORM_ACTION, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: body.toString()
+      });
+    } catch(e){
+      // Never let progress capture break the participant's experience.
+    }
+  }
+
   function startCourse(){
     var name = document.getElementById('profileName').value.trim();
     var email = document.getElementById('profileEmail').value.trim();
@@ -648,6 +705,7 @@ Sincerely,
     err.textContent = '';
     profile = { name: name, email: email, zip: zip, phone: phone };
     revealMainContent();
+    submitProgressSnapshot(false);
   }
 
   function revealMainContent(){
@@ -825,6 +883,7 @@ Sincerely,
       quizPassed = true;
       unlockActionSteps();
       document.getElementById('submitQuizBtn').textContent = 'Retake quiz';
+      submitProgressSnapshot(false);
     } else {
       feedback.textContent = 'You got ' + correctCount + ' of ' + questions.length + ' correct. Review the highlighted answers and try again.';
       feedback.className = 'fail';
@@ -892,6 +951,7 @@ Sincerely,
     document.getElementById('confirmActionBtn').textContent = 'Step 1 confirmed ✓';
     document.getElementById('confirmActionBtn').classList.add('done');
     maybeUnlockCertificate(silent);
+    if(!silent) submitProgressSnapshot(false);
   }
 
   function confirmActionB(silent){
@@ -901,6 +961,7 @@ Sincerely,
     document.getElementById('confirmStoryBtn').textContent = 'Step 2 confirmed ✓';
     document.getElementById('confirmStoryBtn').classList.add('done');
     maybeUnlockCertificate(silent);
+    if(!silent) submitProgressSnapshot(false);
   }
 
   function todayFormatted(){
@@ -988,6 +1049,7 @@ Sincerely,
     ctx.fillText('Faith in Place · Cultivating a movement for environmental justice', W/2, badgeY + 206);
 
     document.getElementById('certificateWrap').style.display = 'block';
+    submitProgressSnapshot(true);
   }
 
   function wrapCenteredText(ctx, text, x, y, maxWidth, lineHeight){
