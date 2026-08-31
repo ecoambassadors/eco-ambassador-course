@@ -669,9 +669,15 @@ Sincerely,
       body.append(PROGRESS_FORM_ENTRIES.zip, (state.profile && state.profile.zip) || '');
       body.append(PROGRESS_FORM_ENTRIES.phone, (state.profile && state.profile.phone) || '');
       body.append(PROGRESS_FORM_ENTRIES.modulesCompleted, completedList.join(','));
-      body.append(PROGRESS_FORM_ENTRIES.quizPassed, state.quizPassed ? 'yes' : 'no');
-      body.append(PROGRESS_FORM_ENTRIES.actionAConfirmed, state.actionAConfirmed ? 'yes' : 'no');
-      body.append(PROGRESS_FORM_ENTRIES.actionBConfirmed, state.actionBConfirmed ? 'yes' : 'no');
+      // Quiz passed / Action 1 / Action 2 are Multiple Choice questions on the
+      // form with options literally "Yes"/"No" — the value sent here must
+      // match one of those option strings exactly or Google Forms silently
+      // rejects the whole submission (HTTP 400), so these three stay
+      // capitalized. "Certificate generated" is a plain short-answer
+      // question, so any text is accepted.
+      body.append(PROGRESS_FORM_ENTRIES.quizPassed, state.quizPassed ? 'Yes' : 'No');
+      body.append(PROGRESS_FORM_ENTRIES.actionAConfirmed, state.actionAConfirmed ? 'Yes' : 'No');
+      body.append(PROGRESS_FORM_ENTRIES.actionBConfirmed, state.actionBConfirmed ? 'Yes' : 'No');
       body.append(PROGRESS_FORM_ENTRIES.certificateGenerated, certificateGenerated ? 'yes' : 'no');
       if(state.storyCredit && STORY_CREDIT_LABELS[state.storyCredit]){
         body.append(PROGRESS_FORM_ENTRIES.storyCredit, STORY_CREDIT_LABELS[state.storyCredit]);
