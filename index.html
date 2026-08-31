@@ -535,15 +535,6 @@ Sincerely,
         <p style="font-size:13px;color:var(--muted);text-align:center;margin-top:8px;max-width:360px;margin-left:auto;margin-right:auto;">Example artwork by a Faith in Place staff member for the Make Polluters Pay campaign, used with permission. Yours doesn't need to look like this — it just needs to be yours.</p>
       </div>
 
-      <h4>Step A: Upload your artwork</h4>
-      <p style="font-size:14px;color:var(--muted);">Take a photo of your artwork (or upload a digital file), then upload it here.</p>
-
-      <div style="margin-top:10px;">
-        <input type="file" id="artUpload" accept="image/*" onchange="handleArtUpload(event)">
-        <p id="uploadFileName" style="font-size:13.5px;color:var(--muted);margin-top:8px;"></p>
-        <img id="artPreview" style="max-width:320px;width:100%;background:#111;border-radius:10px;display:none;margin-top:10px;">
-      </div>
-
       <h4>How we can use your artwork</h4>
       <label style="display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin-bottom:8px;">
         <input type="radio" name="storyCredit" value="named" style="margin-top:4px;">
@@ -558,8 +549,8 @@ Sincerely,
         <span>I am under 18, and a parent or guardian has given permission for my artwork (and my name, if credited) to be used in public campaign materials. <em>(If this applies to you, please also give a physical or emailed consent form to Faith in Place staff — this checkbox alone does not replace that.)</em></span>
       </label>
 
-      <h4>Step B: Send your artwork to Faith in Place</h4>
-      <p style="font-size:14px;">Once you've uploaded your artwork above, send the same file to Faith in Place using the button below — no account or sign-in needed, just add your file and go. Please include your full name in the file name so we can match it to your submission.</p>
+      <h4>Send your artwork to Faith in Place</h4>
+      <p style="font-size:14px;">Send your artwork file to Faith in Place using the button below — no account or sign-in needed, just add your file and go. Please include your full name in the file name so we can match it to your submission.</p>
       <p><a class="btn-primary" id="storyUploadLink" style="display:inline-block;text-decoration:none;" href="https://www.dropbox.com/request/ue2xgu9w4fmqplo4i1mr" target="_blank" rel="noopener">Upload my artwork to Faith in Place</a></p>
       <p style="font-size:13px;color:var(--muted);margin-top:6px;">Having trouble uploading? You can also <a id="storyMailtoLink" href="#" target="_blank" rel="noopener">email it to us instead</a>.</p>
 
@@ -924,16 +915,7 @@ Sincerely,
     'mailto:' + STORY_SUBMISSION_EMAIL + '?subject=' + encodeURIComponent('Eco-Ambassador artwork submission') +
     '&body=' + encodeURIComponent('Hi Faith in Place,\n\nI made an Eco-Ambassador artwork submission and would like to share it. Please let me know the best way to send the file.\n\nThanks!');
 
-  function handleArtUpload(event){
-    var file = event.target.files[0];
-    if(!file) return;
-    document.getElementById('uploadFileName').textContent = 'Selected: ' + file.name + ' (' + Math.round(file.size/1024/1024*10)/10 + ' MB)';
-    var preview = document.getElementById('artPreview');
-    preview.src = URL.createObjectURL(file);
-    preview.style.display = 'block';
-  }
-
-  function toggleStoryConfirmBtn(){
+function toggleStoryConfirmBtn(){
     var checked = document.getElementById('storyConfirmCheck').checked;
     document.getElementById('confirmStoryBtn').disabled = !checked;
   }
