@@ -286,13 +286,13 @@
         <input type="tel" id="profilePhone" placeholder="(312) 555-0100" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:15px;box-sizing:border-box;">
       </div>
     </div>
-    <p style="font-size:13px;color:var(--muted);margin-top:12px;">We use this to personalize your certificate and so Faith in Place can follow up about advocacy opportunities in your area. This information isn't sent anywhere automatically — it only lives in your browser and in the progress code described below.</p>
+    <p style="font-size:13px;color:var(--muted);margin-top:12px;">We use this to personalize your certificate and so Faith in Place can follow up about advocacy opportunities in your area. Your progress is saved automatically in this browser so you can close the tab and pick up where you left off, and key milestones (like passing the quiz or confirming an action) are shared with Faith in Place staff to track course completion.</p>
     <button class="btn-primary" style="margin-top:10px;" onclick="startCourse()">Start the course</button>
     <p id="profileError" style="font-weight:600;color:var(--error);margin-top:8px;"></p>
 
     <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);">
-      <p style="font-weight:700;margin-bottom:8px;">Already started?</p>
-      <p style="font-size:14px;color:var(--muted);margin-bottom:10px;">Paste the progress code you saved last time to pick up where you left off.</p>
+      <p style="font-weight:700;margin-bottom:8px;">Already started on a different device?</p>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:10px;">If you're on the same computer or phone you started on, we'll pick up where you left off automatically — no need to do anything below. Switching devices? Paste the progress code you saved last time to bring your progress with you.</p>
       <textarea id="resumeCodeInput" rows="3" placeholder="Paste your progress code here" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:monospace;box-sizing:border-box;"></textarea>
       <button class="btn-secondary" style="margin-top:10px;" onclick="resumeFromCode()">Resume my progress</button>
       <p id="resumeError" style="font-weight:600;color:var(--error);margin-top:8px;"></p>
@@ -301,10 +301,16 @@
 
   <div id="mainContent" style="display:none;">
 
+  <!-- AUTO-RESUME NOTICE -->
+  <div class="card" id="autoResumeBanner" style="display:none;background:var(--success-bg);">
+    <p style="font-weight:700;margin-bottom:4px;" id="autoResumeHeading">Welcome back!</p>
+    <p style="font-size:14px;color:var(--muted);margin:0;">We picked up where you left off on this device. Not you, or want to start clean? <a href="#" onclick="clearLocalProgress();return false;">Start over instead</a>.</p>
+  </div>
+
   <!-- SAVE PROGRESS -->
   <div class="card" id="saveProgressCard">
     <h2 class="section-title">Save your progress</h2>
-    <p class="section-sub">This page can't save automatically. Generate a progress code any time and paste it back in next time to resume.</p>
+    <p class="section-sub">Your progress is saved automatically in this browser as you go — just close the tab and come back later on the same device. Switching to a different device? Generate a progress code below and bring it with you.</p>
     <button class="btn-secondary" onclick="generateResumeCode()">Generate my progress code</button>
     <div id="resumeCodeOutputWrap" style="display:none;margin-top:12px;">
       <textarea id="resumeCodeOutput" rows="3" readonly style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:monospace;background:var(--panel);box-sizing:border-box;"></textarea>
@@ -312,7 +318,7 @@
         <button class="btn-secondary" onclick="copyResumeCodeOutput()">Copy code</button>
         <span id="copyResumeConfirm" style="font-size:13.5px;color:var(--green-700);margin-left:10px;display:none;">Copied ✓</span>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:8px;">Save this somewhere safe (notes app, email to yourself) — you'll paste it into the "Resume my progress" box next time.</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">Save this somewhere safe (notes app, email to yourself) — you'll paste it into the "Resume my progress" box on your other device.</p>
     </div>
   </div>
 
@@ -732,6 +738,7 @@ Sincerely,
     err.textContent = '';
     profile = { name: name, email: email, zip: zip, phone: phone };
     revealMainContent();
+    saveLocalProgress();
     submitProgressSnapshot(false);
   }
 
@@ -764,6 +771,51 @@ Sincerely,
       actionConfirmChecked: document.getElementById('actionConfirmCheck') ? document.getElementById('actionConfirmCheck').checked : false,
       storyConfirmChecked: document.getElementById('storyConfirmCheck') ? document.getElementById('storyConfirmCheck').checked : false
     };
+  }
+
+  // --- Auto-save to this browser (localStorage) ---------------------
+  // Lets someone close the tab and come back later on the same device
+  // without needing a progress code. Tied to this browser/device only —
+  // the progress code (below) is still how they'd carry progress to a
+  // different device.
+  var LOCAL_STORAGE_KEY = 'ecoAmbassadorProgress';
+
+  function saveLocalProgress(){
+    try{
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(buildStateObject()));
+    } catch(e){
+      // Private browsing / storage disabled / quota issues — fail silently,
+      // the progress code remains available as a fallback.
+    }
+  }
+
+  function clearLocalProgress(){
+    try{
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    } catch(e){}
+    location.reload();
+  }
+
+  function tryAutoResume(){
+    var raw;
+    try{
+      raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    } catch(e){
+      return;
+    }
+    if(!raw) return;
+    var state;
+    try{
+      state = JSON.parse(raw);
+    } catch(e){
+      return;
+    }
+    if(!state || !state.profile || !state.profile.name) return;
+    applyState(state);
+    var banner = document.getElementById('autoResumeBanner');
+    var heading = document.getElementById('autoResumeHeading');
+    if(heading) heading.textContent = 'Welcome back, ' + state.profile.name + '!';
+    if(banner) banner.style.display = 'block';
   }
 
   function encodeState(obj){
@@ -808,6 +860,7 @@ Sincerely,
     }
     err.textContent = '';
     applyState(state);
+    saveLocalProgress();
   }
 
   function applyState(state){
@@ -865,6 +918,7 @@ Sincerely,
     btn.textContent = 'Completed ✓';
     btn.classList.add('done');
     updateProgress();
+    saveLocalProgress();
   }
 
   function updateProgress(){
@@ -910,6 +964,7 @@ Sincerely,
       quizPassed = true;
       unlockActionSteps();
       document.getElementById('submitQuizBtn').textContent = 'Retake quiz';
+      saveLocalProgress();
       submitProgressSnapshot(false);
     } else {
       feedback.textContent = 'You got ' + correctCount + ' of ' + questions.length + ' correct. Review the highlighted answers and try again.';
@@ -944,6 +999,8 @@ Sincerely,
     'mailto:' + STORY_SUBMISSION_EMAIL + '?subject=' + encodeURIComponent('Eco-Ambassador artwork submission') +
     '&body=' + encodeURIComponent('Hi Faith in Place,\n\nI made an Eco-Ambassador artwork submission and would like to share it. Please let me know the best way to send the file.\n\nThanks!');
 
+  tryAutoResume();
+
 function toggleStoryConfirmBtn(){
     var checked = document.getElementById('storyConfirmCheck').checked;
     document.getElementById('confirmStoryBtn').disabled = !checked;
@@ -970,7 +1027,7 @@ function toggleStoryConfirmBtn(){
     document.getElementById('confirmActionBtn').textContent = 'Step 1 confirmed ✓';
     document.getElementById('confirmActionBtn').classList.add('done');
     maybeUnlockCertificate(silent);
-    if(!silent) submitProgressSnapshot(false);
+    if(!silent){ saveLocalProgress(); submitProgressSnapshot(false); }
   }
 
   function confirmActionB(silent){
@@ -980,7 +1037,7 @@ function toggleStoryConfirmBtn(){
     document.getElementById('confirmStoryBtn').textContent = 'Step 2 confirmed ✓';
     document.getElementById('confirmStoryBtn').classList.add('done');
     maybeUnlockCertificate(silent);
-    if(!silent) submitProgressSnapshot(false);
+    if(!silent){ saveLocalProgress(); submitProgressSnapshot(false); }
   }
 
   function todayFormatted(){
@@ -1070,6 +1127,7 @@ function toggleStoryConfirmBtn(){
     document.getElementById('certificateWrap').style.display = 'block';
     certificateGenerated = true;
     document.getElementById('completeCourseError').textContent = '';
+    saveLocalProgress();
     submitProgressSnapshot(true);
   }
 
