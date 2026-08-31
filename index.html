@@ -609,6 +609,35 @@ Sincerely,
     </div>
   </div>
 
+  <!-- COMPLETE COURSE -->
+  <div class="card" style="text-align:center;">
+    <h2 class="section-title">All done?</h2>
+    <p class="section-sub">Once you've passed the quiz, confirmed both actions, and generated your certificate above, wrap up here.</p>
+    <button class="btn-primary" onclick="completeCourse()">Complete Course</button>
+    <p id="completeCourseError" style="font-weight:600;color:var(--error);margin-top:10px;"></p>
+  </div>
+
+  </div>
+
+  <!-- CONGRATULATIONS -->
+  <div class="card" id="congratsScreen" style="display:none;text-align:center;">
+    <div style="font-size:52px;line-height:1;margin-bottom:6px;">🌱</div>
+    <h2 class="section-title" id="congratsHeading">You did it!</h2>
+    <p style="font-size:16.5px;max-width:560px;margin:0 auto 18px;">Thank you for completing the Faith in Place Eco-Ambassador course — for learning alongside your faith community, taking real action on Make Polluters Pay, and sharing your voice through art and story. This is exactly the kind of everyday commitment that builds a movement for environmental justice across Illinois, Indiana, and Wisconsin.</p>
+    <p style="font-size:14.5px;color:var(--muted);max-width:560px;margin:0 auto 22px;">Your certificate is saved above, and your progress has been recorded with Faith in Place staff. If you uploaded artwork or a story, thank you — we're grateful to include your voice in this campaign.</p>
+    <div class="cta-grid" style="margin-bottom:8px;">
+      <div class="cta-card">
+        <h4>📜 Track the bill</h4>
+        <p>Follow HB4773 and SB2981 through the Illinois General Assembly.</p>
+        <a class="btn-cta" href="https://www.ilga.gov/Legislation/BillStatus?GAID=18&DocNum=4773&DocTypeID=HB&LegId=0&SessionID=114" target="_blank" rel="noopener">View HB4773 →</a>
+      </div>
+      <div class="cta-card">
+        <h4>🌿 Join a Green Team</h4>
+        <p>Bring this work home to your congregation or community group.</p>
+        <a class="btn-cta" href="https://www.faithinplace.org" target="_blank" rel="noopener">Connect with Faith in Place →</a>
+      </div>
+    </div>
+    <p style="margin-top:18px;"><a href="#certCard" onclick="showCourseContent();document.getElementById('certCard').scrollIntoView({behavior:'smooth'});return false;">← Back to my course &amp; certificate</a></p>
   </div>
 
 </main>
@@ -920,6 +949,7 @@ function toggleStoryConfirmBtn(){
     document.getElementById('confirmStoryBtn').disabled = !checked;
   }
 
+  var certificateGenerated = false;
   var actionAConfirmed = false;
   var actionBConfirmed = false;
 
@@ -1038,7 +1068,28 @@ function toggleStoryConfirmBtn(){
     ctx.fillText('Faith in Place · Cultivating a movement for environmental justice', W/2, badgeY + 206);
 
     document.getElementById('certificateWrap').style.display = 'block';
+    certificateGenerated = true;
+    document.getElementById('completeCourseError').textContent = '';
     submitProgressSnapshot(true);
+  }
+
+  function completeCourse(){
+    var err = document.getElementById('completeCourseError');
+    if(!(quizPassed && actionAConfirmed && actionBConfirmed && certificateGenerated)){
+      err.textContent = 'Almost there — pass the quiz, confirm both action steps, and generate your certificate above before completing the course.';
+      return;
+    }
+    err.textContent = '';
+    var name = (document.getElementById('certName').value.trim()) || profile.name || '';
+    document.getElementById('congratsHeading').textContent = name ? ('You did it, ' + name + '!') : 'You did it!';
+    document.getElementById('mainContent').style.display = 'none';
+    document.getElementById('congratsScreen').style.display = 'block';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function showCourseContent(){
+    document.getElementById('congratsScreen').style.display = 'none';
+    document.getElementById('mainContent').style.display = 'block';
   }
 
   function wrapCenteredText(ctx, text, x, y, maxWidth, lineHeight){
